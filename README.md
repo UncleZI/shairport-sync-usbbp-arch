@@ -68,7 +68,7 @@ alsa =
 ### Why these settings?
 - `ignore_volume_control = "yes"`: Bypasses software attenuation for true `0 dB` bit-perfect output (control volume on your amplifier).
 - `interpolation = "vernier"`: Uses Shairport Sync's lightweight packet-recoding interpolator to keep clocks aligned without audible clicks or heavy CPU load (you can switch to `"soxr"` or `"auto"` on faster CPUs).
-- `disable_standby_mode = "never"` & `session_timeout = 60`: Releases the ALSA device 60 seconds after playback stops so MPD can take over and Class A/B amplifiers can enter standby.
+- `disable_standby_mode = "never"` & `session_timeout = 60`: Releases the ALSA device 60 seconds after playback stops so MPD can take over and USB Audio Device can enter standby.
 
 ## Usage
 
