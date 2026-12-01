@@ -1,0 +1,5 @@
+src/
+pkg/
+shairport-sync/
+*.pkg.tar.*
+*.log
