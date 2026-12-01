@@ -85,7 +85,7 @@ jobs:
 
       - name: Update PKGBUILD version and push
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$(pwd)"
           if ! git diff --quiet PKGBUILD; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
