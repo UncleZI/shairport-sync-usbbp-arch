@@ -32,7 +32,7 @@ makepkg -si
 
 ## Bit-Perfect USB DAC Configuration
 
-Edit `/etc/shairport-sync.conf` (replace `hw:L20` with your DAC's ALSA card name from `aplay -l`):
+Edit `/etc/shairport-sync.conf` (replace `hw:XX` with your DAC's ALSA card name from `shairport-sync -h' and `aplay -l`):
 
 ```ini
 general =
@@ -54,7 +54,7 @@ sessioncontrol =
 
 alsa =
 {
-        output_device = "hw:L20";
+        output_device = "hw:XX";
         output_rate = "auto";
         output_format = "auto";
         output_channels = "auto";
