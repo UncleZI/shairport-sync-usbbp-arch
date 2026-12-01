@@ -23,7 +23,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-       - name: Check upstream version and existing releases
+      - name: Check upstream version and existing releases
         id: check_release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
