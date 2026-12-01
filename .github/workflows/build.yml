@@ -87,6 +87,7 @@ jobs:
         run: |
           OLD_VER=$(grep -E '^pkgver=' PKGBUILD | cut -d'=' -f2)
           if [ "$OLD_VER" != "${{ steps.pkg.outputs.pkg_ver }}" ]; then
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
             sed -i "s/^pkgver=.*/pkgver=${{ steps.pkg.outputs.pkg_ver }}/" PKGBUILD
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
