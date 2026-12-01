@@ -56,12 +56,12 @@ jobs:
       options: --user root
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Update system and install dependencies
         run: |
           pacman -Syu --noconfirm git autoconf automake libtool vim openssl avahi popt libconfig alsa-lib libsoxr ffmpeg sudo
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Setup builder user
         run: |
@@ -85,7 +85,7 @@ jobs:
 
       - name: Update PKGBUILD version and push
         run: |
-          git config --global --add safe.directory "$(pwd)"
+          chown -R root:root .
           if ! git diff --quiet PKGBUILD; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
