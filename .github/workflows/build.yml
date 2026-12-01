@@ -1,0 +1,58 @@
+name: Build Arch Package
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'PKGBUILD'
+      - 'shairport-sync.sysusers'
+      - '.github/workflows/build.yml'
+  schedule:
+    - cron: '0 5 * * 1' # Каждый понедельник в 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+      options: --user root
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update system and install dependencies
+        run: |
+          pacman -Syu --noconfirm git autoconf automake libtool vim openssl avahi popt libconfig alsa-lib libsoxr ffmpeg sudo
+
+      - name: Setup builder user
+        run: |
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+          chown -R builder:builder .
+
+      - name: Build package with makepkg
+        run: |
+          su builder -c "makepkg -s --noconfirm"
+
+      - name: Get package info
+        id: pkg
+        run: |
+          PKG_FILE=$(ls shairport-sync-usbbp-git-*.pkg.tar.zst | head -n 1)
+          PKG_VER=$(echo "$PKG_FILE" | sed -E 's/^shairport-sync-usbbp-git-(.*)-x86_64\.pkg\.tar\.zst$/\1/')
+          echo "file=$PKG_FILE" >> $GITHUB_OUTPUT
+          echo "version=$PKG_VER" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.pkg.outputs.version }}
+          name: shairport-sync-usbbp-git ${{ steps.pkg.outputs.version }}
+          files: ${{ steps.pkg.outputs.file }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
