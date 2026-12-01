@@ -25,7 +25,7 @@ sudo pacman -U shairport-sync-usbbp-git-*.pkg.tar.zst
 ### Option 2: Build from Source
 
 ```bash
-git clone https://github.com
+git clone https://github.com/UncleZI/shairport-sync-usbbp-arch
 cd shairport-sync-usbbp-arch
 makepkg -si
 ```
