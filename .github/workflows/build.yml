@@ -8,14 +8,48 @@ on:
       - 'shairport-sync.sysusers'
       - '.github/workflows/build.yml'
   schedule:
-    - cron: '0 5 * * 1' # Каждый понедельник в 05:00 UTC
+    - cron: '0 5 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check_release.outputs.should_build }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check upstream version and existing releases
+        id: check_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "push" ]; then
+            echo "should_build=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          git clone --bare https://github.com/mikebrady/shairport-sync upstream.git
+          UPSTREAM_VER=$(git --git-dir=upstream.git describe --long --tags | sed 's/\([^-]*-g\)/r\1/;s/-/./g')
+          PKG_REL=$(grep -E '^pkgrel=' PKGBUILD | cut -d'=' -f2)
+          TAG="v${UPSTREAM_VER}-${PKG_REL}"
+
+          echo "Latest upstream tag: $TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Skipping build."
+            echo "should_build=false" >> $GITHUB_OUTPUT
+          else
+            echo "New upstream version detected ($TAG). Proceeding with build."
+            echo "should_build=true" >> $GITHUB_OUTPUT
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     container:
       image: archlinux:base-devel
@@ -43,15 +77,29 @@ jobs:
         id: pkg
         run: |
           PKG_FILE=$(ls shairport-sync-usbbp-git-*.pkg.tar.zst | head -n 1)
-          PKG_VER=$(echo "$PKG_FILE" | sed -E 's/^shairport-sync-usbbp-git-(.*)-x86_64\.pkg\.tar\.zst$/\1/')
+          FULL_VER=$(echo "$PKG_FILE" | sed -E 's/^shairport-sync-usbbp-git-(.*)-x86_64\.pkg\.tar\.zst$/\1/')
+          PKG_VER=$(echo "$FULL_VER" | sed -E 's/-[0-9]+$//')
           echo "file=$PKG_FILE" >> $GITHUB_OUTPUT
-          echo "version=$PKG_VER" >> $GITHUB_OUTPUT
+          echo "full_ver=$FULL_VER" >> $GITHUB_OUTPUT
+          echo "pkg_ver=$PKG_VER" >> $GITHUB_OUTPUT
+
+      - name: Update PKGBUILD version and push
+        run: |
+          OLD_VER=$(grep -E '^pkgver=' PKGBUILD | cut -d'=' -f2)
+          if [ "$OLD_VER" != "${{ steps.pkg.outputs.pkg_ver }}" ]; then
+            sed -i "s/^pkgver=.*/pkgver=${{ steps.pkg.outputs.pkg_ver }}/" PKGBUILD
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add PKGBUILD
+            git commit -m "chore: update pkgver to ${{ steps.pkg.outputs.pkg_ver }} [skip ci]"
+            git push
+          fi
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.pkg.outputs.version }}
-          name: shairport-sync-usbbp-git ${{ steps.pkg.outputs.version }}
+          tag_name: v${{ steps.pkg.outputs.full_ver }}
+          name: shairport-sync-usbbp-git ${{ steps.pkg.outputs.full_ver }}
           files: ${{ steps.pkg.outputs.file }}
           generate_release_notes: true
         env:
