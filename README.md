@@ -4,7 +4,7 @@ Minimalist Arch Linux `PKGBUILD` and prebuilt packages for **Shairport Sync** co
 
 ## Why this repository?
 
-The official Arch Linux `shairport-sync` package enables AirPlay 2 (`nqptp`), PulseAudio, and PipeWire by default. For dedicated headless audio servers using an external USB DAC, Classic AirPlay 1 provides a simpler, rock-solid `16-bit / 44.1 kHz` lossless stream without extra clock daemons, multi-room resampling overhead, or ALSA device locking issues when switching between AirPlay and MPD.
+The official Arch Linux `shairport-sync` package enables AirPlay 2 (`nqptp`), PulseAudio, and PipeWire by default. For dedicated headless audio servers using an external USB DAC, Classic AirPlay 1 provides a simpler, rock-solid `16-bit / 44.1 kHz` lossless stream without extra clock daemons, multi-room resampling overhead, or ALSA device locking issues when switching between AirPlay and other players.
 
 ### Key differences from `extra/shairport-sync`:
 - **Classic AirPlay 1 only:** Built without `--with-airplay-2` and `nqptp`.
