@@ -1,7 +1,7 @@
 # Maintainer: UncleZI
 _pkgname=shairport-sync
 pkgname=$_pkgname-usbbp-git
-pkgver=5.6.3.r0.g7ce90d89
+pkgver=5.8.2.r3.gc2a9f908
 pkgrel=1
 pkgdesc="Classic AirPlay 1 (RAOP) bit-perfect audio player compiled strictly for ALSA USB DACs"
 arch=('x86_64')
