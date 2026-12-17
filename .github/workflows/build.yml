@@ -101,7 +101,15 @@ jobs:
         with:
           tag_name: v${{ steps.pkg.outputs.full_ver }}
           name: shairport-sync-usbbp-git ${{ steps.pkg.outputs.full_ver }}
+          body: |
+            Arch Linux package for BitPerfect minimalistic installation of **Shairport Sync** working in classic **AirPlay 1** mode.
+
+            Upstream changes: [mikebrady/shairport-sync](https://github.com/mikebrady/shairport-sync/releases)
+
+            ### Installation
+            ```sh
+            sudo pacman -U shairport-sync-usbbp-git-*.pkg.tar.zst
+            ```
           files: ${{ steps.pkg.outputs.file }}
-          generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
